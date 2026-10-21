@@ -5,181 +5,312 @@
 <meta name="robots" content="noindex, nofollow">
 <title>LP本文 確認用（赤入れ用）</title>
 <style>
-@page { size: A4; margin: 14mm 12mm 14mm; }
+/* 社長に印刷して赤ペンで直してもらう紙。白黒で読める・書き込める余白を最優先にする */
+@page { size: A4; margin: 13mm 11mm 14mm; }
 * { box-sizing: border-box; }
-body { font-family: "Yu Gothic", "Meiryo", sans-serif; font-size: 9.6pt; line-height: 1.75; color: #1d1d1f; margin: 0; }
-.cover { padding: 6mm 2mm 0; }
-.cover h1 { font-size: 20pt; margin: 0 0 4pt; letter-spacing: .02em; }
-.cover .sub { color: #555; margin-bottom: 14pt; }
-.cover .how { border: 1pt solid #222; padding: 9pt 12pt; margin: 10pt 0 14pt; }
+body { font-family: "Yu Gothic", "Meiryo", sans-serif; font-size: 10.4pt; line-height: 1.7; color: #111; margin: 0; }
+.cover { padding: 4mm 1mm 0; }
+.cover h1 { font-size: 21pt; margin: 0 0 3pt; letter-spacing: .03em; }
+.cover .sub { color: #444; margin-bottom: 12pt; font-size: 9.6pt; }
+.cover .how { border: 1.2pt solid #111; padding: 10pt 14pt; margin: 8pt 0 14pt; }
 .cover .how p { margin: 3pt 0; }
-.cover table { border-collapse: collapse; width: 60%; }
-.cover td { border: .6pt solid #999; padding: 4pt 8pt; }
-section { break-before: page; }
-h2 { font-size: 14pt; margin: 0 0 6pt; padding-bottom: 4pt; border-bottom: 1.6pt solid #222; }
-h3 { font-size: 10.6pt; margin: 12pt 0 4pt; }
+.cover .how .mk { display: inline-block; border: 1pt solid #111; width: 11pt; height: 11pt; vertical-align: -1pt; margin: 0 2pt; }
+.cover table { border-collapse: collapse; width: 100%; }
+.cover td, .cover th { border: .7pt solid #777; padding: 4pt 8pt; text-align: left; }
+.cover th { background: #eee; font-size: 9pt; }
+.cover td.n { text-align: right; width: 18%; }
+section.pg { break-before: page; }
+.pghead { border-bottom: 2pt solid #111; padding-bottom: 4pt; margin-bottom: 8pt; display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+.pghead h2 { font-size: 16pt; margin: 0; }
+.pghead .url { font-size: 8.4pt; color: #444; }
+h3 { font-size: 11pt; margin: 14pt 0 4pt; padding: 3pt 8pt; background: #e9e9e9; border-left: 4pt solid #111; break-after: avoid; }
 table.items { width: 100%; border-collapse: collapse; table-layout: fixed; }
-table.items th, table.items td { border: .6pt solid #8a8a8a; padding: 4pt 6pt; vertical-align: top; text-align: left; }
-table.items th { background: #efefef; font-size: 8.6pt; }
-table.items td.no { width: 11%; font-weight: 700; white-space: nowrap; }
-table.items td.txt { width: 63%; white-space: pre-wrap; word-break: break-word; }
-table.items td.memo { width: 26%;
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 17pt, #d6d6d6 17pt, #d6d6d6 17.6pt); }
+table.items th, table.items td { border: .7pt solid #777; padding: 5pt 6pt; vertical-align: top; text-align: left; }
+table.items th { background: #f2f2f2; font-size: 8.4pt; font-weight: 700; }
 table.items tr { break-inside: avoid; }
-.lb { display: inline-block; font-size: 8pt; color: #444; border: .6pt solid #999; padding: 0 4pt; margin-right: 5pt; border-radius: 2pt; }
-.fld { margin: 0 0 3pt; }
-.fld:last-child { margin-bottom: 0; }
-.date { color: #444; font-size: 8.6pt; }
+td.no { font-weight: 700; white-space: nowrap; font-size: 9.6pt; }
+td.ck { font-size: 8.4pt; line-height: 1.75; white-space: nowrap; }
+td.ck i { display: inline-block; border: 1pt solid #111; width: 10pt; height: 10pt; vertical-align: -1.5pt; margin-right: 3pt; }
+td.memo { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 18pt, #cfcfcf 18pt, #cfcfcf 18.6pt); }
+.f { display: flex; gap: 6pt; margin: 0 0 3pt; }
+.f:last-child { margin-bottom: 0; }
+.f .k { flex: none; width: 4.6em; font-size: 7.8pt; color: #333; border: .6pt solid #999; border-radius: 2pt; text-align: center; height: 14pt; line-height: 13pt; margin-top: 2pt; }
+.f .t { flex: 1; white-space: pre-wrap; word-break: break-word; }
+.f.big .t { font-size: 12pt; font-weight: 700; }
+.thumb { float: right; width: 26mm; height: 18mm; object-fit: cover; margin: 0 0 4pt 8pt; border: .6pt solid #999; }
+.note { font-size: 8.6pt; color: #333; margin: 4pt 0 0; }
+.free td { height: 30pt; }
+#status { position: fixed; top: 8px; right: 8px; background: #111; color: #fff; padding: 6px 12px; font-size: 12px; }
+@media print { #status { display: none; } }
+#work { position: absolute; left: -99999px; top: 0; width: 1600px; height: 1200px; border: 0; }
 </style>
 </head>
 <body>
+<div id="status">読み込み中…</div>
 <div id="doc"></div>
+<iframe id="work" title="work"></iframe>
 
-<script src="../data.js"></script>
-<script src="../app.js"></script>
 <script>
-/* LPに表示される日本語の文言を、ページごとに番号付きで並べる（印刷して赤入れしてもらう用） */
-const LABEL = {
-  title: 'タイトル', body: '本文', lead: 'リード文', catch: 'キャッチ', short: '短い名前', forwhom: '対象',
-  record: '実績', tags: 'タグ', name: '名称', role: '役職', desc: '説明', items: '内容', best: 'こんな場面に',
-  time: '時間', note: '補足', label: '項目', value: '内容', year: '年', outlet: '媒体', host: '主催', venue: '会場',
-  audience: '対象', excerpt: '概要', caption: 'キャプション', sub: 'サブ', eyebrow: '小見出し', roles: '肩書き',
-  btnPrimary: 'ボタン1', btnSecondary: 'ボタン2', cta: 'ボタン', fee: '参加費', handle: 'アカウント', est: '設立',
-  unit: '単位', price: '料金', date: '日付', q: '質問', a: '答え', text: 'ことば', label: '項目'
-};
-const SKIP = new Set(['src','image','img','url','cover','href','pos','key','featured','apply','site','flyer','upcoming',
-  'deadline','id','slug','count','no','cat','kind','value_auto']);
-
-/* 画面に出ていないUI文言（旧「登壇回数」・サンプル注意書き） */
-const UI_SKIP = new Set(['statTalks', 'sampleNote']);
-
-function ja(v) {
-  if (v === null || v === undefined) return '';
-  if (typeof v === 'string' || typeof v === 'number') return String(v);
-  if (Array.isArray(v)) return v.map(ja).filter(Boolean).join('\n');
-  if ('ja' in v) return ja(v.ja);
-  return '';
-}
-function plain(s) {
-  return s.replace(/<br\s*\/?>/g, '\n').replace(/<h3>(.*?)<\/h3>/g, '\n■ $1\n').replace(/<\/p>\s*/g, '\n')
-          .replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
-}
-function esc2(s) { return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
-
-/* 1件分（オブジェクト）を「項目名：本文」の行にする */
-function fields(o) {
-  if (typeof o !== 'object' || Array.isArray(o) || 'ja' in o) return esc2(plain(ja(o)));
-  const out = [];
-  if (o.date) out.push(`<div class="fld date">${esc2(o.date)}</div>`);
-  for (const k in o) {
-    if (SKIP.has(k) || k === 'date') continue;
-    let t = k === 'tags' ? ja(o[k]).replace(/\n/g, '／') : plain(ja(o[k]));
-    if (k === 'value' && o[k] === 'auto:lectures') continue;
-    if (!t) continue;
-    out.push(`<div class="fld"><span class="lb">${LABEL[k] || k}</span>${esc2(t)}</div>`);
-  }
-  return out.join('');
-}
-
+/* =========================================================================
+   LPの各ページを実際に読み込み、画面に出ている日本語を上から順に書き出す。
+   data.js を直接並べるのではなく「表示されている通り」なので、ページの見出し・ボタン・
+   フォームの文言まで漏れなく、画面の並び順で確認できる。
+   使い方：python -m http.server 8783 → http://localhost:8783/tools/proof.html を開いて印刷（PDF保存）
+   ========================================================================= */
 const PAGES = [
-  { page: 'トップページ', code: 'T', parts: [
-    ['ヒーロー（最初の画面）', HERO, 'keys'],
-    ['数字の帯', STATS],
-    ['写真の帯', STRIP],
-    ['講演のご案内', { title: UI.secLectureInfo, lead: UI.secLectureInfoLead }, 'keys'],
-    ['帯のメッセージ', BAND, 'keys'],
-    ['こだわり（見出し）', { title: KODAWARI_TITLE, lead: KODAWARI_LEAD }, 'keys'],
-    ['こだわり', KODAWARI],
-    ['メディア出演', MEDIA],
-    ['お問い合わせの種類', INQUIRY_TYPES]
-  ]},
-  { page: 'プロフィール', code: 'P', parts: [
-    ['ページ冒頭', { lead: PAGE_LEADS.profile }, 'keys'],
-    ['本文', PROFILE_TEXT],
-    ['略歴', PROFILE_SPEC],
-    ['歩み（年表）', TIMELINE],
-    ['関わっている会社・団体', GROUP],
-    ['関連サービス', SERVICES]
-  ]},
-  { page: '素顔', code: 'F', parts: [
-    ['ページ冒頭', { lead: PAGE_LEADS.story }, 'keys'],
-    ['4つの顔', FACES],
-    ['大切にしていることば', WORDS],
-    ['10の質問', QA],
-    ['これからの夢', DREAM, 'keys']
-  ]},
-  { page: '講演実績', code: 'L', parts: [
-    ['ページ冒頭', { lead: PAGE_LEADS.lecture }, 'keys'],
-    ['講演テーマ', TOPICS],
-    ['講演パッケージ', PACKAGES],
-    ['ご依頼の流れ', STEPS],
-    ['講師情報', SPEAKER_SPEC],
-    ['登壇の一覧（新しい順）', LECTURES.slice().sort((a, b) => b.date.localeCompare(a.date))]
-  ]},
-  { page: 'SNS・動画', code: 'S', parts: [
-    ['ページ冒頭', { lead: PAGE_LEADS.sns }, 'keys'],
-    ['各SNSの紹介', SNS_ACCOUNTS]
-  ]},
-  { page: 'ブログ', code: 'B', parts: [
-    ['ページ冒頭', { lead: PAGE_LEADS.blog }, 'keys'],
-    ['記事', POSTS]
-  ]},
-  { page: 'ギャラリー', code: 'G', parts: [
-    ['ページ冒頭', { lead: PAGE_LEADS.gallery }, 'keys'],
-    ['写真集', ALBUMS],
-    ['写真のキャプション', PHOTOS]
-  ]},
-  { page: '全ページ共通の見出し・ボタン・フォーム', code: 'C', parts: [
-    ['見出し・ボタン・フォームの文言', UI, 'keys']
-  ]}
+  { code: 'T', name: 'トップページ',         url: 'index.html' },
+  { code: 'P', name: 'プロフィール',         url: 'profile.html' },
+  { code: 'F', name: '素顔',                 url: 'story.html' },
+  { code: 'L', name: '講演実績',             url: 'lecture.html' },
+  { code: 'K', name: 'これまでの取り組み',   url: 'torikumi.html' },
+  { code: 'S', name: 'SNS・動画',            url: 'sns.html' },
+  { code: 'B', name: 'ブログ',               url: 'blog.html', posts: true },
+  { code: 'G', name: 'ギャラリー',           url: 'gallery.html' }
+];
+const SITE = 'https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/';
+
+/* 1行（1つの確認項目）にまとめる塊。カード・表の1行・写真など */
+const ITEM_SEL = 'article, a.card, .media-item, .tl-item, .spec .r, figure, .vn-fact, label.type, .stat, .face-card, .themes li, ' +
+  '.affil-row, .qa > div, .tel-box, .fgroup, .step, .kod-card';
+/* 書き出さない場所：目次（見出しの繰り返し）、拡大表示、言語メニュー、動画プレイヤー、飾りの英字 */
+const SKIP_SEL = 'script, style, svg, img, iframe, #lb, #bar, .toc, .story-toc, .lang, .scrolldown, .burger, .sec-num, .sec-sub, ' +
+  '.romaji, .hero-langs button, #player, .sns, .hd-sns';
+/* 区切り（見出し）にする塊と、見出しが無いときの呼び名 */
+const BLOCK_SEL = 'header, footer, .hero, .stats, .strip, .page-hero, section, .band';
+const BLOCK_NAME = [
+  ['header', 'ヘッダー（ページ上部のメニュー）'], ['footer', 'フッター（ページ下部）'], ['.hero', '最初の画面'],
+  ['.stats', '数字の帯'], ['.strip', '写真の帯'], ['.page-hero', 'ページ冒頭'], ['#cta', 'ページ下の相談ボタン'],
+  ['.band', '写真に重ねた文章'], ['#sources', '出典']
 ];
 
-function renderPage() {
-  LANG = 'ja';
-  const counts = [];
-  const secs = PAGES.map(pg => {
-    let n = 0;
-    const blocks = pg.parts.map(([title, src, mode]) => {
-      const rows = [];
-      const push = (html) => { if (!html) return; n++; rows.push(
-        `<tr><td class="no">${pg.code}-${String(n).padStart(2, '0')}</td><td class="txt">${html}</td><td class="memo"></td></tr>`); };
-      if (mode === 'keys') {
-        for (const k in src) {
-          if (pg.code === 'C' && UI_SKIP.has(k)) continue;
-          const t = plain(ja(src[k]));
-          if (!t || /^[A-Z ]+$/.test(t)) continue;
-          push(LABEL[k] && pg.code !== 'C' ? `<span class="lb">${LABEL[k]}</span>${esc2(t)}` : esc2(t));
-        }
-      } else if (Array.isArray(src)) {
-        src.forEach(it => push(fields(it)));
-      } else {
-        push(fields(src));
-      }
-      if (!rows.length) return '';
-      return `<h3>${title}</h3><table class="items"><colgroup><col style="width:9%"><col style="width:63%"><col style="width:28%"></colgroup><thead><tr><th>番号</th><th>本文（いまLPに出ている文章）</th><th>修正メモ</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-    }).join('');
-    counts.push([pg.page, pg.code, n]);
-    return `<section><h2>${pg.code}. ${pg.page}</h2>${blocks}</section>`;
-  }).join('');
+function kindOf(el) {
+  const t = el.tagName, c = ' ' + (el.className && el.className.baseVal === undefined ? el.className : '') + ' ';
+  if (/ (tag|chip|badge|req|opt|flabel) /.test(c)) return 'ラベル';
+  if (/ (go|go-btn|lec-btn|btn) /.test(c)) return 'ボタン';
+  if (/ (d|yr|tl-year|date) /.test(c) || t === 'TIME') return '日付';
+  if (/ (eyebrow|catch|face-catch|dream-eyebrow) /.test(c)) return '小見出し';
+  if (t === 'H1' || t === 'H2') return '見出し';
+  if (t === 'H3' || t === 'H4' || t === 'H5') return '小見出し';
+  if (t === 'A' || t === 'BUTTON') return 'ボタン';
+  if (t === 'LABEL' || t === 'DT') return '項目名';
+  if (t === 'DD') return '内容';
+  if (t === 'BLOCKQUOTE') return 'ことば';
+  if (t === 'FIGCAPTION') return '写真説明';
+  if (t === 'INPUT' || t === 'TEXTAREA') return '入力例';
+  if ((t === 'B' || t === 'STRONG') && el.closest('.stat, .vn-fact')) return '数字';
+  if (t === 'B' || t === 'STRONG') return '強調';
+  return '本文';
+}
 
-  const d = new Date();
+/* 要素から、子の「塊」を除いた自分の文字だけを取る（<br> は改行に） */
+function ownText(el, isUnit) {
+  let s = '';
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) s += n.nodeValue;
+    else if (n.nodeType === 1) {
+      if (n.tagName === 'BR') s += '\n';
+      else if (!isUnit(n) && !n.matches(SKIP_SEL)) s += ownText(n, isUnit);
+    }
+  }
+  return s;
+}
+function clean(s) {
+  return s.replace(/[ \t 　]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n')
+          .replace(/\s*[→↗]\s*$/, '').replace(/^\s*[←]\s*/, '← ').trim();
+}
+
+/* iframe 内のページを読む → [{title, rows:[{fields:[{k,t}], img}]}] */
+function extract(doc, win, opts) {
+  const vis = el => { const cs = win.getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && !el.hidden; };
+  const isUnit = el => {
+    if (el.nodeType !== 1 || el.matches(SKIP_SEL)) return false;
+    const d = win.getComputedStyle(el).display;
+    return d !== 'inline' && d !== 'contents';
+  };
+  const blocks = [];
+  let cur = null;
+  const curItem = new Map();
+
+  function blockOf(el) { return el.closest(BLOCK_SEL); }
+  function titleOf(b) {
+    const h = b.querySelector('.sec-title, .face-bd h2, h1');
+    if (b.matches('header, footer, .hero, .stats, .strip, .band, #cta, #sources, .page-hero')) {
+      for (const [sel, nm] of BLOCK_NAME) if (b.matches(sel)) return nm;
+    }
+    return h ? clean(h.textContent) : 'その他';
+  }
+
+  function walk(el) {
+    if (el.nodeType !== 1 || el.matches(SKIP_SEL) || !vis(el)) return;
+    if (opts.skip && el.matches(opts.skip)) return;
+    const b = blockOf(el);
+    if (b && (!cur || cur.el !== b)) {
+      cur = blocks.find(x => x.el === b);
+      if (!cur) { cur = { el: b, title: titleOf(b), rows: [] }; blocks.push(cur); }
+    }
+    /* 見出しは中の飾り（姓と名の別行など）ごと1つの文として取る */
+    const whole = /^H[1-4]$/.test(el.tagName);
+    if (cur && isUnit(el)) {
+      let txt = clean(whole ? el.innerText.replace(/\n+/g, ' ') : ownText(el, isUnit));
+      if (el.matches('input, textarea') && el.placeholder) txt = el.placeholder;
+      if (el.matches('.eyebrow') && /^[A-Z0-9 &·.\-]+$/.test(txt)) txt = '';
+      if (txt && !/^\d{1,2}$/.test(txt)) {
+        const item = el.closest(ITEM_SEL);
+        const f = { k: kindOf(el), t: txt };
+        if (item && cur.el.contains(item)) {
+          let row = curItem.get(item);
+          if (!row) {
+            const im = item.querySelector('img');
+            row = { fields: [], img: im && im.getAttribute('src') ? im.src : '' };
+            curItem.set(item, row); cur.rows.push(row);
+          }
+          row.fields.push(f);
+        } else {
+          cur.rows.push({ fields: [f], img: '' });
+        }
+      }
+    }
+    if (whole) return;
+    for (const c of el.children) walk(c);
+  }
+  walk(doc.body);
+  return blocks.filter(b => b.rows.length);
+}
+
+function load(url) {
+  return new Promise(res => {
+    const fr = document.getElementById('work');
+    fr.onload = () => {
+      const w = fr.contentWindow;
+      try { w.localStorage.setItem('yslp_lang', 'ja'); } catch (e) { }
+      /* 描画（スクロール演出）を待つ。言語が日本語でなければ切り替える */
+      setTimeout(() => { if (w.LANG && w.LANG !== 'ja' && w.setLang) w.setLang('ja'); setTimeout(() => res(fr), 300); }, 500);
+    };
+    fr.src = '../' + url;
+  });
+}
+
+function esc2(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+async function build() {
+  const st = document.getElementById('status');
+  const out = [];
+  const seenCommon = new Set();
+  for (const pg of PAGES) {
+    st.textContent = '読み込み中… ' + pg.name;
+    let fr = await load(pg.url);
+    /* ヘッダー・フッター・お問い合わせはトップでだけ書き出し、他のページでは省く */
+    const common = pg.code === 'T' ? '' : 'header, footer';
+    let blocks = extract(fr.contentDocument, fr.contentWindow, { skip: common });
+    if (pg.posts) blocks.forEach(b => { if (b.title === 'その他') b.title = '記事一覧'; });
+    if (pg.posts) {
+      const W = fr.contentWindow;
+      /* data.js の const は window に載らないので eval で取る */
+      for (const p of W.eval('POSTS').slice().sort((a, b) => b.date.localeCompare(a.date))) {
+        fr = await load(pg.url + '?p=' + encodeURIComponent(p.slug));
+        const bl = extract(fr.contentDocument, fr.contentWindow, { skip: 'header, footer, #view-list' });
+        bl.forEach(b => { b.title = '記事：' + W.L(p.title); });
+        blocks = blocks.concat(bl);
+      }
+    }
+    /* トップのヘッダー・フッター・フォームは「全ページ共通」として最後に回す（重複の判定も別々に） */
+    if (pg.code === 'T') {
+      const isCommon = b => b.el.matches('header, footer, #contact');
+      out.push({ pg, blocks: dedupe(blocks.filter(b => !isCommon(b))) });
+      out.common = dedupe(blocks.filter(isCommon));
+    } else out.push({ pg, blocks: dedupe(blocks) });
+  }
+  const W = document.getElementById('work').contentWindow;
+  render(out, W);
+  st.textContent = '完成（印刷してください）';
+  document.title = 'LP本文 確認用（赤入れ用）';
+  document.body.dataset.ready = '1';
+}
+
+/* 同じ文言（何度も出る相談ボタンなど）は最初の1回だけ */
+function dedupe(blocks) {
+  const seen = new Set();
+  blocks.forEach(b => {
+    b.rows = b.rows.filter(r => {
+      r.fields = r.fields.filter(f => !(f.k === 'ボタン' && seen.has(f.t)));
+      const key = r.fields.map(f => f.t).join('|');
+      if (!key || seen.has(key)) return false;
+      r.fields.forEach(f => seen.add(f.t)); seen.add(key);
+      return true;
+    });
+  });
+  return blocks.filter(b => b.rows.length);
+}
+
+function rowsHtml(code, n0, rows) {
+  let n = n0;
+  return rows.map(r => {
+    n++;
+    const big = r.fields.length > 1 && (r.fields[0].k === '見出し' || r.fields[0].k === '小見出し');
+    const fs = r.fields.map((f, i) =>
+      `<div class="f${big && i === 0 ? ' big' : ''}"><span class="k">${f.k}</span><span class="t">${esc2(f.t)}</span></div>`).join('');
+    const im = r.img ? `<img class="thumb" src="${esc2(r.img)}" alt="">` : '';
+    return `<tr><td class="no">${code}-${String(n).padStart(2, '0')}</td><td>${im}${fs}</td>
+      <td class="ck"><i></i>OK<br><i></i>直す<br><i></i>消す</td><td class="memo"></td></tr>`;
+  }).join('');
+}
+function tableHtml(code, n0, rows) {
+  return `<table class="items"><colgroup><col style="width:8%"><col style="width:57%"><col style="width:9%"><col style="width:26%"></colgroup>
+    <thead><tr><th>番号</th><th>いまLPに出ている文章</th><th>確認</th><th>修正メモ</th></tr></thead>
+    <tbody>${rowsHtml(code, n0, rows)}</tbody></table>`;
+}
+
+/* 画面にはふだん出ない（送信したとき・データが無いとき等だけ出る）文言 */
+const STATE_KEYS = [
+  ['fSending', 'フォーム送信中'], ['fDone', 'フォーム送信完了'], ['fError', 'フォーム送信失敗'], ['fMailFall', 'メールソフトで送るとき'],
+  ['regClosed', '申込締切を過ぎた開催予定'], ['preparing', '情報がまだ無い欄'], ['autoNote', '言語メニューの注意書き'],
+  ['multiLang', 'トップの国旗の横'], ['btnScan', '新聞の紙面があるとき'], ['secRegistry', '登録講師があるとき（見出し）'],
+  ['secRegistryLead', '登録講師があるとき（説明）'], ['btnApply', '申込URLがある開催予定'], ['btnFlyer', 'チラシがある開催予定'],
+  ['openFull', 'チラシ・紙面の拡大表示'], ['lblDeadline', '申込締切がある開催予定']
+];
+
+function render(out, W) {
+  const counts = [];
+  const secs = out.map(({ pg, blocks }) => {
+    let n = 0;
+    const body = blocks.map(b => { const h = `<h3>${esc2(b.title)}</h3>${tableHtml(pg.code, n, b.rows)}`; n += b.rows.length; return h; }).join('');
+    counts.push([pg, n]);
+    return `<section class="pg"><div class="pghead"><h2>${pg.code}. ${pg.name}</h2><span class="url">${SITE}${pg.url}</span></div>${body}</section>`;
+  });
+  /* C：全ページ共通（メニュー・フッター・お問い合わせ）＋状況によって出る文言 */
+  let n = 0;
+  let cb = (out.common || []).map(b => { const h = `<h3>${esc2(b.title === 'その他' ? 'お問い合わせフォーム' : b.title)}</h3>${tableHtml('C', n, b.rows)}`; n += b.rows.length; return h; }).join('');
+  const stRows = STATE_KEYS.map(([k, where]) => ({ fields: [{ k: '場面', t: where }, { k: '本文', t: clean(String(W.T(k)).replace(/<br\s*\/?>/g, '\n')) }] }))
+    .filter(r => r.fields[1].t);
+  cb += `<h3>状況によって表示される文言</h3><p class="note">送信したとき・締切を過ぎたとき・情報がまだ無いときなど、条件がそろったときだけ画面に出る文言です。</p>${tableHtml('C', n, stRows)}`;
+  n += stRows.length;
+  const pgC = { code: 'C', name: '全ページ共通（メニュー・フッター・お問い合わせ）', url: 'index.html#contact' };
+  counts.push([pgC, n]);
+  secs.push(`<section class="pg"><div class="pghead"><h2>C. ${pgC.name}</h2><span class="url">全ページ</span></div>${cb}</section>`);
+
+  const d = new Date(), total = counts.reduce((a, c) => a + c[1], 0);
   document.getElementById('doc').innerHTML = `
     <div class="cover">
-      <h1>社長個人LP 本文確認用（赤入れ用）</h1>
-      <div class="sub">作成日：${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日　／　確認用URL：https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/</div>
+      <h1>社長個人LP　本文確認用（赤入れ用）</h1>
+      <div class="sub">作成日：${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日　／　公開中のページ：${SITE}</div>
       <div class="how">
-        <p><b>お願い</b>　LPに表示されている日本語の文章を、ページごとにすべて並べています。</p>
-        <p>1. 直したい箇所に、赤ペンで直接書き込んでください（右の「修正メモ」欄もお使いください）。</p>
-        <p>2. 載せたくない項目は、番号に × を付けてください。</p>
-        <p>3. 追加したいこと（講演実績・記事・司会実績など）は、余白か最後のページにお書きください。</p>
+        <p><b>この紙について</b>　LPに表示されている日本語を、ページごとに<b>画面の上から順に</b>すべて書き出しています。見出し・ボタン・フォームの文言も含みます。</p>
+        <p>1. 各行の「確認」に印を付けてください。　<span class="mk"></span>OK（このままでよい）　<span class="mk"></span>直す　<span class="mk"></span>消す（載せない）</p>
+        <p>2. 直す場合は、本文に赤ペンで直接書き込むか、右の「修正メモ」にお書きください。</p>
+        <p>3. 足したいこと（講演実績・新聞記事・寄付の記録など）は、最後の「追加・ご要望」にお書きください。</p>
+        <p>4. 同じ文言が1ページに何度も出る場合（「講演の相談をする」ボタンなど）は、最初の1回だけ載せています。直すと全部変わります。</p>
         <p>英語・ベトナム語・中国語・フランス語・韓国語は、日本語が決まってから合わせて直します。</p>
       </div>
-      <table>${counts.map(c => `<tr><td>${c[1]}. ${c[0]}</td><td>${c[2]} 項目</td></tr>`).join('')}
-        <tr><td><b>合計</b></td><td><b>${counts.reduce((a, c) => a + c[2], 0)} 項目</b></td></tr></table>
+      <table><tr><th>ページ</th><th>番号</th><th>項目数</th></tr>
+        ${counts.map(c => `<tr><td>${c[0].name}</td><td>${c[0].code}-01〜</td><td class="n">${c[1]}</td></tr>`).join('')}
+        <tr><td><b>合計</b></td><td></td><td class="n"><b>${total}</b></td></tr></table>
     </div>
-    ${secs}
-    <section><h2>追加・ご要望（自由記入）</h2><table class="items"><tbody>${'<tr><td class="memo" style="width:100%;height:34pt"></td></tr>'.repeat(18)}</tbody></table></section>`;
+    ${secs.join('')}
+    <section class="pg"><div class="pghead"><h2>追加・ご要望（自由記入）</h2></div>
+      <table class="items free"><tbody>${'<tr><td class="memo"></td></tr>'.repeat(22)}</tbody></table></section>`;
 }
+
+build();
 </script>
 </body>
 </html>

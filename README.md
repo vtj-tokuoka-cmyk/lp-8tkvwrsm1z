@@ -347,7 +347,7 @@ python tools/i18n_check.py
 
 | 資料 | 作り方 |
 |---|---|
-| 本文の赤入れ用PDF（LPの日本語をページ別・番号付きで全部並べたもの） | ローカルで確認用サーバーを起動し、Chromeで `http://localhost:8783/tools/proof.html` を開いて印刷 → PDFに保存。`data.js` を直せば内容も自動で変わります |
+| 本文の赤入れ用PDF（LPの日本語をページ別・画面の順・番号付きで全部並べたもの） | ローカルで確認用サーバーを起動し、Chromeで `http://localhost:8783/tools/proof.html` を開く（各ページを読み込んで書き出すので数秒待つ）→「完成」と出たら印刷 → PDFに保存。ヘッドレスChromeの直接印刷は読み込み前に印刷されて白紙になるので不可 |
 | 確認事項のPDF | `python tools/md2pdf.py 社長確認事項.md` |
 
 できたPDF（`社長確認事項.pdf` / `LP本文_赤入れ用.pdf`）はGitHubに上げない設定にしています。
