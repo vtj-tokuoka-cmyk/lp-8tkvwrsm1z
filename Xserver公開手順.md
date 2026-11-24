@@ -14,10 +14,10 @@ GitHub Actions がエックスサーバーへ SSH でつなぎ、`rsync` で差�
 
 | 項目 | 状態 |
 |---|---|
+| サーバーへのドメイン追加 | 済み（2026-11-24・無料SSL） |
 | ドメイン yuri-sawamura.com | 取得済み（2026-11-16・エックスサーバー、期限 2027-11-16）。ネームサーバーはエックスサーバー |
-| サーバーへのドメイン追加 | **未**（下の 1.） |
 | 転送用の鍵（サーバー側） | 登録済み。yuri-sawamura.com/public_html への rsync だけに制限 |
-| 転送用の鍵（GitHub 側 Secret） | **未**（下の 2.） |
+| 転送用の鍵（GitHub 側 Secret） | 登録済み（名前は `YURILP`。Workflow は `XSERVER_SSH_KEY` と `YURILP` のどちらでも読みます） |
 | 自動転送の Workflow | 用意済み（`.github/workflows/deploy-xserver.yml`） |
 | 検索よけ（noindex・robots.txt） | 付けたまま。一般公開の合図で外す（下の 5.） |
 

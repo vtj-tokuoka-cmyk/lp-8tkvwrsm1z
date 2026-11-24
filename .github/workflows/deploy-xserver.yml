@@ -11,6 +11,7 @@ name: Deploy to Xserver (yuri-sawamura.com)
 #
 # 必要な Secret（Settings → Secrets and variables → Actions）は1つだけ
 #   XSERVER_SSH_KEY  転送用の秘密鍵の中身（-----BEGIN ... END----- まで全部）
+#                    ※ 2026-11-24 は名前 YURILP で登録したので、YURILP でも読みます
 #
 # 安全のため、この鍵はサーバー側で「yuri-sawamura.com/public_html への rsync だけ」に制限しています
 # （~/.ssh/authorized_keys の command="~/bin/rrsync ..."）。会社HPなど他の場所には書き込めません。
@@ -57,7 +58,7 @@ jobs:
       - name: 設定を確認
         id: check
         env:
-          KEY: ${{ secrets.XSERVER_SSH_KEY }}
+          KEY: ${{ secrets.XSERVER_SSH_KEY || secrets.YURILP }}
         run: |
           if [ -z "$KEY" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -68,7 +69,7 @@ jobs:
       - name: SSH鍵を用意
         if: steps.check.outputs.skip != 'true'
         env:
-          KEY: ${{ secrets.XSERVER_SSH_KEY }}
+          KEY: ${{ secrets.XSERVER_SSH_KEY || secrets.YURILP }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
