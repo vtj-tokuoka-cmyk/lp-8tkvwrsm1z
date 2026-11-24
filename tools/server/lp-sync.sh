@@ -1,13 +1,14 @@
 #!/bin/bash
 # =========================================================================
-# yuri-sawamura.com 反映スクリプト（エックスサーバー上で cron から数分おきに実行）
+# yuri-sawamura.com 反映スクリプト（GitHub の Webhook → _deploy/hook.php から呼ばれる。手動でも可）
 #
 # GitHub（公開リポジトリ）の main を見に行き、新しい版があれば public_html に反映する。
 # サーバーから取りに行く方式なので、GitHub に鍵を置く必要がなく、
 # エックスサーバーの SSH 国外アクセス制限もそのままでよい。
 #
 #   置き場所 : /home/vietrading/bin/lp-sync.sh （このファイルはリポジトリの tools/server/ が原本）
-#   cron     : */5 * * * * /bin/bash /home/vietrading/bin/lp-sync.sh >/dev/null 2>&1
+#   起動     : GitHub の main に変更が入ると Webhook が https://yuri-sawamura.com/_deploy/hook.php を呼び、これを実行
+#              （原本 tools/server/hook.php。cron の定期実行は使わない）
 #   手動     : bash ~/bin/lp-sync.sh          （新しい版があるときだけ反映）
 #              bash ~/bin/lp-sync.sh --force  （同じ版でも反映し直す）
 #              bash ~/bin/lp-sync.sh --dry-run（何が変わるかだけ表示）
@@ -65,11 +66,11 @@ fi
   [ -n "$WANT" ] && echo "pinned: DEPLOY_REF=$WANT"
 } > "$BASE/version.txt"
 
-# 反映。リポジトリに無いファイルは消すが、サーバー固有の設定（.htaccess・.user.ini）は残す
+# 反映。リポジトリに無いファイルは消すが、サーバー固有の設定（.htaccess・.user.ini）と受付（_deploy/）は残す
 rsync -rlt --delete $DRY ${DRY:+-i} \
   --exclude-from="$SRC/.deployignore" \
   --exclude='.git/' --exclude='DEPLOY_REF' \
-  --exclude='/.htaccess' --exclude='/.user.ini' --exclude='/version.txt' \
+  --exclude='/.htaccess' --exclude='/.user.ini' --exclude='/version.txt' --exclude='/_deploy/' \
   --chmod=D755,F644 \
   "$SRC/" "$DEST/"
 

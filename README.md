@@ -3,7 +3,7 @@
 公開URL（本番・準備中）： https://yuri-sawamura.com/
 公開URL（確認用）： https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/
 
-**GitHub の画面で `data.js` を直して Commit するだけでも、本番に反映されます**（手順は Xserver公開手順.md の「2.」）。
+**GitHub の画面で `data.js` を直して Commit するだけで、1分ほどで本番に反映されます**（しくみは Xserver公開手順.md）。
 
 ---
 
@@ -177,7 +177,7 @@
 git add -A && git commit -m "更新内容" && git push
 ```
 
-5分以内に https://yuri-sawamura.com/ 、1〜2分で https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/ に反映されます。
+本番 https://yuri-sawamura.com/ には1分ほど、確認用（GitHub Pages）には1〜2分で反映されます。
 
 ---
 
@@ -319,7 +319,7 @@ Google Fonts から3種類を読み込んでいます（各HTMLの `<head>` に�
 | 公開先 | URL | 更新方法 |
 |---|---|---|
 | GitHub Pages | https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/ | main に push すると自動 |
-| エックスサーバー（本番） | https://yuri-sawamura.com/ | main に入ると、サーバーが5分おきに GitHub を見に行って反映（`~/bin/lp-sync.sh`・cron） |
+| エックスサーバー（本番） | https://yuri-sawamura.com/ | main に入ると GitHub の Webhook がサーバーに通知し、サーバーが最新版を取りに行って反映（1分ほど） |
 
 反映のしくみ・前の版に戻す方法（`DEPLOY_REF`）・サーバー側の設定は **Xserver公開手順.md** を参照。
 公開中の版は https://yuri-sawamura.com/version.txt で確認できます。反映しないファイルは `.deployignore` で指定します。
