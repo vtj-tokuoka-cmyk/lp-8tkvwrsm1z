@@ -1,132 +1,113 @@
-# エックスサーバーへ公開する手順（GitHub → SSH/rsync 自動転送）
+# yuri-sawamura.com で公開する手順（GitHub → エックスサーバー自動転送）
 
-GitHub の `main` に push すると、GitHub Actions がエックスサーバーへ SSH でつなぎ、
-`rsync` で差分だけを転送します。**設定は 1 回だけ**。あとは今までどおり更新するだけで公開されます。
+GitHub の `main` に変更が入る（PCから push、または GitHub の画面で編集して Commit）と、
+GitHub Actions がエックスサーバーへ SSH でつなぎ、`rsync` で差分を
+`/home/vietrading/yuri-sawamura.com/public_html` に転送します。
 
-作業するのはこの 2 か所です。
-
-1. エックスサーバーのサーバーパネル（SSH を使えるようにする）
-2. GitHub のリポジトリ設定（接続情報を Secrets に登録する）
+- 変更の履歴はすべて GitHub に残ります（誰が・いつ・何を変えたか）
+- どの版が公開中かは `https://yuri-sawamura.com/version.txt` で確かめられます
+- 過去の版に戻すのも GitHub の画面から操作できます（下の「6. 前の版に戻す」）
 
 ---
 
-## 0. 先に確認すること
+## 現在の状況（2026-11-24）
 
-| 項目 | 確認 |
+| 項目 | 状態 |
 |---|---|
-| 公開したいドメイン | エックスサーバーの「ドメイン設定」に追加済みであること |
-| 公開先フォルダ | `/home/サーバーID/ドメイン名/public_html` |
-| そのフォルダの中身 | **すでに別のサイトが入っていないか**（入っている場合は上書きされます） |
-| サーバーID | サーバーパネルの右上に表示されている英数字（例：`xsample`） |
+| ドメイン yuri-sawamura.com | 取得済み（2026-11-16・エックスサーバー、期限 2027-11-16）。ネームサーバーはエックスサーバー |
+| サーバーへのドメイン追加 | **未**（下の 1.） |
+| 転送用の鍵（サーバー側） | 登録済み。yuri-sawamura.com/public_html への rsync だけに制限 |
+| 転送用の鍵（GitHub 側 Secret） | **未**（下の 2.） |
+| 自動転送の Workflow | 用意済み（`.github/workflows/deploy-xserver.yml`） |
+| 検索よけ（noindex・robots.txt） | 付けたまま。一般公開の合図で外す（下の 5.） |
 
 ---
 
-## 1. エックスサーバーで SSH を有効にする
+## 1. サーバーパネルでドメインを追加する（徳岡さん）
 
-サーバーパネル → **「SSH設定」** → 「ON」にして設定する。
+サーバーパネル → **「ドメイン設定」** → 「ドメイン設定追加」
 
-- 接続ポートは **10022**（エックスサーバー共通）
-- 認証は **公開鍵認証のみ**。パスワードでは入れません
+- ドメイン名：`yuri-sawamura.com`
+- 「無料独自SSLを利用する」：**オン**
+- 「高速化・アクセス数拡張機能 Xアクセラレータを有効にする」：既定のままでよい
+- 「確認画面へ進む」→「追加する」
 
-## 2. 公開鍵を登録する
+追加すると `/home/vietrading/yuri-sawamura.com/public_html` ができ、DNS も自動で設定されます。
+**SSL（https）が使えるまで最大1時間ほど**かかります。
 
-デプロイ専用の鍵ペアはこの PC に作成済みです。
+> 追加したら Claude に「ドメイン追加した」と伝えてください。フォルダの確認・お試し転送・本番転送まで進めます。
 
-- 秘密鍵：`C:\Users\vtj-t\.ssh\xserver_deploy` … **GitHub に登録する側。他人に渡さない**
-- 公開鍵：`C:\Users\vtj-t\.ssh\xserver_deploy.pub` … **エックスサーバーに登録する側**
+## 2. GitHub に秘密鍵を登録する（徳岡さん・1回だけ）
 
-サーバーパネル → 「SSH設定」 → **「公開鍵登録・設定」** タブを開き、次の 1 行をそのまま貼り付けて登録します。
+鍵の中身は人が貼り付けます（Claude は秘密鍵を入力しません）。
 
-```
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFUDAO1XJNxik7hfdwC9BF07gGN9rsCxXbBAWJFXHyUN github-actions-deploy-lp
-```
+1. この PC の `C:\Users\vtj-t\.ssh\xserver_deploy`（拡張子なし）をメモ帳で開き、**全部**コピー
+   （`-----BEGIN OPENSSH PRIVATE KEY-----` から `-----END OPENSSH PRIVATE KEY-----` まで）
+2. https://github.com/vtj-tokuoka-cmyk/lp-8tkvwrsm1z/settings/secrets/actions を開く
+3. 「New repository secret」→ Name：`XSERVER_SSH_KEY`、Secret：貼り付け →「Add secret」
+4. 以前の Secret（`XSERVER_HOST`・`XSERVER_USER`・`XSERVER_PATH`）があれば、もう使っていないので消してかまいません
 
-> サーバーパネル側で鍵を自動生成する方法もありますが、その場合は秘密鍵をダウンロードして
-> GitHub に登録し直す必要があります。上の「自分で作った鍵を登録」のほうが手間がありません。
+`xserver_deploy.pub`（.pub が付いている方）は公開鍵です。間違えないでください。
 
-## 3. つながるか試す（この PC から）
+## 3. お試し転送 → 本番転送
 
-Git Bash で次を実行します。`サーバーID` は自分のものに置き換えてください。
+1. GitHub → **Actions** → 「Deploy to Xserver (yuri-sawamura.com)」→ **Run workflow**
+2. `dry_run`（お試し）にチェックが入ったまま実行 → ログに送られるファイルの一覧が出る
+3. 問題なければ、`dry_run` のチェックを外して実行（本番転送）
+4. `https://yuri-sawamura.com/` と `https://yuri-sawamura.com/version.txt` を開いて確認
 
-```bash
-ssh -i ~/.ssh/xserver_deploy -p 10022 サーバーID@サーバーID.xsrv.jp
-```
+以後は、main に変更が入るたびに自動で本番転送されます。
 
-初回は `Are you sure you want to continue connecting?` と聞かれるので `yes`。
-ログインできたら、公開先フォルダを確認して `exit` で抜けます。
+## 4. GitHub の画面で文章を直す（日常の更新）
 
-```bash
-ls -d /home/サーバーID/*/public_html
-```
+1. https://github.com/vtj-tokuoka-cmyk/lp-8tkvwrsm1z を開き、`data.js` をクリック
+2. 右上の鉛筆マーク（Edit this file）で直す
+3. 「Commit changes…」→ 何を直したか一言書いて「Commit changes」
+4. 1〜2分で yuri-sawamura.com に反映（Actions タブで進み具合が見られます。緑のチェックで完了）
 
-## 4. GitHub に接続情報を登録する
+写真は `img` フォルダを開き「Add file」→「Upload files」で追加できます。
 
-[リポジトリの Secrets 設定ページ](https://github.com/vtj-tokuoka-cmyk/lp-8tkvwrsm1z/settings/secrets/actions) を開き、
-**New repository secret** で次を登録します。
+## 5. 一般公開にする（社長の赤入れ反映後）
 
-| 名前 | 値の例 | 中身 |
-|---|---|---|
-| `XSERVER_HOST` | `xsample.xsrv.jp` | サーバーID.xsrv.jp（または sv****.xserver.jp） |
-| `XSERVER_USER` | `xsample` | サーバーID |
-| `XSERVER_PATH` | `/home/xsample/example.com/public_html` | 手順3で確認した公開先 |
-| `XSERVER_SSH_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----` から最終行まで | 秘密鍵ファイルの中身を全部 |
-| `XSERVER_PORT` | `10022` | 省略可（既定で 10022） |
+検索に出るようにするには、次の2つを変えて main に入れます。
 
-秘密鍵の中身をクリップボードにコピーするコマンド（Git Bash）：
+- 全HTMLの `<meta name="robots" content="noindex, nofollow, noarchive">` を消す
+- `robots.txt` を `User-agent: *` と `Allow: /` に変える
 
-```bash
-cat ~/.ssh/xserver_deploy | clip
-```
+あわせて、GitHub Pages（`vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z`）を止めるか yuri-sawamura.com へ転送するかを決めます。
+同じ内容が2か所にあると、検索エンジンにどちらが本物か伝わりにくくなります。
 
-> Secrets は公開リポジトリでも他人から見えません。ただし**秘密鍵ファイル自体は絶対にコミットしない**でください（`.gitignore` で除外済み）。
+## 6. 前の版に戻す
 
-## 5. お試し転送 → 本番転送
+**方法A（いちばん確実）**：Actions → Run workflow で
+- `ref`：戻したい時点のコミットID（Code タブ →「◯ commits」で一覧。左の英数字7桁で可）
+- `dry_run`：外す
+- `delete`：**入れる**（その版に無いファイルをサーバーから消す）
 
-1. GitHub の **Actions** タブ → 左の **Deploy to Xserver** → **Run workflow**
-2. 「お試し」に **チェックを入れたまま** 実行 → 転送されるファイル一覧だけが表示されます
-3. 一覧に問題がなければ、もう一度 **Run workflow**。今度は「お試し」の**チェックを外して**実行
-4. ブラウザでドメインを開いて表示を確認
+→ サーバーがその時点の内容になります。ただし main は新しいままなので、
+次に main へ変更が入ると最新の内容で上書きされます。ずっと戻したままにするなら方法Bも行います。
 
-これ以降は、`main` に push するたびに自動で転送されます。
-
----
+**方法B**：GitHub でその変更を取り消すコミットを作る（PCなら `git revert コミットID` → push）。
+履歴は消えずに「取り消した」記録が残ります。
 
 ## 覚えておくこと
 
-**サーバー側の古いファイルは消えません。** 通常の転送は上書き・追加だけです。
-ファイル名を変えた・ページを削除したときに古いものを消したい場合は、
-手動実行で「サーバー側の余分なファイルを削除する」にチェックを入れてください。
-`XSERVER_PATH` の中の、リポジトリに無いファイルがすべて消えます。実行前に転送先を必ず確認してください。
-
-**転送しないファイル**は `.deployignore` に書いてあります（README、社長確認事項、フォーム受信.gs など）。
-
-**検索避けは維持されます。** `robots.txt` と各ページの `noindex` はそのまま転送されるので、
-独自ドメインでも検索結果には出ません。検索に載せたくなったら、
-`robots.txt` と各 HTML の `<meta name="robots">` を外してください。
-
-**GitHub Pages はそのまま残ります。** 今までの URL も引き続き見られます。不要になったら
-リポジトリの Settings → Pages で停止できます。
-
-**お問い合わせフォーム**は、独自ドメインで公開するなら Apps Script の受信設定（`FORM_ENDPOINT`）を
-先に済ませておくとメールソフト任せにならず確実です。詳細は README を参照。
-
----
+- **転送用の鍵はサーバー側で制限しています。** `~/.ssh/authorized_keys` の `github-actions-deploy-lp` の行は
+  `command="/home/vietrading/bin/rrsync /home/vietrading/yuri-sawamura.com/public_html"` 付きで、
+  この鍵では yuri-sawamura.com のフォルダへのファイル転送しかできません（会社HP `vietnamtrading.co.jp` には書き込めません）。
+  無効にしたいときはこの1行を消すだけです。登録前の状態は `~/.ssh/authorized_keys.bak-20261124` に残しています。
+- サーバーパネルの「SSH設定」で公開鍵を登録・削除すると、`authorized_keys` が書き直されてこの1行が消えることがあります。
+  自動転送が「Permission denied」で失敗したら、この行が残っているか確認してください。
+- `~/bin/rrsync` はサーバーに入っている rsync 付属のスクリプト（`/usr/share/doc/rsync/support/rrsync`）のコピーです。
+- 転送しないファイルは `.deployignore` に書きます（README・手順書・社長確認事項・tools など）。
+- サーバーの鍵（なりすまし防止）は Workflow の `XS_HOSTKEY` に固定しています。サーバー移転などで変わったら更新します。
 
 ## うまくいかないとき
 
 | 症状 | 見るところ |
 |---|---|
-| `Permission denied (publickey)` | 公開鍵の登録内容、`XSERVER_USER` がサーバーIDか、SSH設定が ON か |
-| `Connection refused` / タイムアウト | ポートが 10022 か、`XSERVER_HOST` のつづり |
-| `XSERVER_PATH に public_html が含まれていません` | 転送先の指定ミス。事故防止で止めています |
-| Actions が「スキップしました」で終わる | Secrets が 1 つ以上未登録。実行ログに未設定の名前が出ます |
-| 転送は成功するがページが変わらない | ブラウザのキャッシュ。Ctrl+F5 で再読込 |
-
-## PC から直接送りたいとき（予備手段）
-
-この PC には rsync が入っていないため、`scp` を使います。
-
-```bash
-cd "C:/Users/vtj-t/Desktop/Claude勉強/代表LP"
-scp -i ~/.ssh/xserver_deploy -P 10022 -r ./*.html ./*.js ./style.css ./robots.txt ./img サーバーID@サーバーID.xsrv.jp:/home/サーバーID/ドメイン名/public_html/
-```
+| 「XSERVER_SSH_KEY 未設定のため転送しません」 | 2. の Secret 登録 |
+| `Permission denied (publickey)` | authorized_keys に `github-actions-deploy-lp` の行があるか／Secret に秘密鍵（.pub でない方）を全部貼ったか |
+| `Restricted directory does not exist!` | 1. のドメイン追加がまだ |
+| `Host key verification failed` | サーバーの鍵が変わった → Workflow の `XS_HOSTKEY` を更新 |
+| ページが古いまま | `version.txt` のコミットIDを確認。ブラウザのキャッシュなら Ctrl+F5 |
