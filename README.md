@@ -3,7 +3,7 @@
 公開URL（本番・準備中）： https://yuri-sawamura.com/
 公開URL（確認用）： https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/
 
-**GitHub の画面で `data.js` を直して Commit するだけでも、本番に反映されます**（手順は Xserver公開手順.md の「4.」）。
+**GitHub の画面で `data.js` を直して Commit するだけでも、本番に反映されます**（手順は Xserver公開手順.md の「2.」）。
 
 ---
 
@@ -177,7 +177,7 @@
 git add -A && git commit -m "更新内容" && git push
 ```
 
-1〜2分で https://yuri-sawamura.com/ と https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/ の両方に反映されます。
+5分以内に https://yuri-sawamura.com/ 、1〜2分で https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/ に反映されます。
 
 ---
 
@@ -319,12 +319,10 @@ Google Fonts から3種類を読み込んでいます（各HTMLの `<head>` に�
 | 公開先 | URL | 更新方法 |
 |---|---|---|
 | GitHub Pages | https://vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z/ | main に push すると自動 |
-| エックスサーバー（本番） | https://yuri-sawamura.com/ | main に入ると GitHub Actions が rsync（SSH・ポート10022）で転送 |
+| エックスサーバー（本番） | https://yuri-sawamura.com/ | main に入ると、サーバーが5分おきに GitHub を見に行って反映（`~/bin/lp-sync.sh`・cron） |
 
-エックスサーバーへの転送は `.github/workflows/deploy-xserver.yml`。GitHub に登録する Secret は `XSERVER_SSH_KEY` の1つだけで、
-転送先（vietrading@sv7294.xserver.jp の yuri-sawamura.com/public_html）は Workflow とサーバー側の鍵の制限で固定しています。
-公開中の版は https://yuri-sawamura.com/version.txt 、前の版に戻すには Actions の Run workflow で `ref` にコミットIDを入れます。
-設定・巻き戻しの手順は **Xserver公開手順.md** を参照。転送しないファイルは `.deployignore` で指定します。
+反映のしくみ・前の版に戻す方法（`DEPLOY_REF`）・サーバー側の設定は **Xserver公開手順.md** を参照。
+公開中の版は https://yuri-sawamura.com/version.txt で確認できます。反映しないファイルは `.deployignore` で指定します。
 
 ---
 

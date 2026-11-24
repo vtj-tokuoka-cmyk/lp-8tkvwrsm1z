@@ -1,12 +1,16 @@
-# yuri-sawamura.com で公開する手順（GitHub → エックスサーバー自動転送）
+# yuri-sawamura.com の公開と更新（GitHub → エックスサーバー）
 
 GitHub の `main` に変更が入る（PCから push、または GitHub の画面で編集して Commit）と、
-GitHub Actions がエックスサーバーへ SSH でつなぎ、`rsync` で差分を
-`/home/vietrading/yuri-sawamura.com/public_html` に転送します。
+**エックスサーバーが5分おきに GitHub を見に行き**、新しい版があれば
+`/home/vietrading/yuri-sawamura.com/public_html` に反映します。
 
 - 変更の履歴はすべて GitHub に残ります（誰が・いつ・何を変えたか）
 - どの版が公開中かは `https://yuri-sawamura.com/version.txt` で確かめられます
-- 過去の版に戻すのも GitHub の画面から操作できます（下の「6. 前の版に戻す」）
+- 前の版に戻すのも GitHub の画面だけでできます（下の「3. 前の版に戻す」）
+
+> 以前は GitHub Actions から SSH で送り込む方式でしたが、エックスサーバーの SSH は
+> 国外アクセス制限がオンのため、アメリカにある GitHub のサーバーからは接続を切られました（2026-11-24）。
+> 制限を外さずに済むよう、サーバー側から取りに行く方式に変えています。
 
 ---
 
@@ -14,60 +18,48 @@ GitHub Actions がエックスサーバーへ SSH でつなぎ、`rsync` で差�
 
 | 項目 | 状態 |
 |---|---|
+| ドメイン yuri-sawamura.com | 取得済み（2026-11-16・エックスサーバー、期限 2027-11-16） |
 | サーバーへのドメイン追加 | 済み（2026-11-24・無料SSL） |
-| ドメイン yuri-sawamura.com | 取得済み（2026-11-16・エックスサーバー、期限 2027-11-16）。ネームサーバーはエックスサーバー |
-| 転送用の鍵（サーバー側） | 登録済み。yuri-sawamura.com/public_html への rsync だけに制限 |
-| 転送用の鍵（GitHub 側 Secret） | 登録済み（名前は `YURILP`。Workflow は `XSERVER_SSH_KEY` と `YURILP` のどちらでも読みます） |
-| 自動転送の Workflow | 用意済み（`.github/workflows/deploy-xserver.yml`） |
-| 検索よけ（noindex・robots.txt） | 付けたまま。一般公開の合図で外す（下の 5.） |
+| 反映スクリプト | サーバーの `~/bin/lp-sync.sh` に設置済み（原本はリポジトリの `tools/server/lp-sync.sh`） |
+| 5分おきの自動実行（cron） | **サーバーパネルでの登録が必要**（下の 1.） |
+| 検索よけ（noindex・robots.txt） | 付けたまま。一般公開の合図で外す（下の 4.） |
 
 ---
 
-## 1. サーバーパネルでドメインを追加する（徳岡さん）
+## 1. サーバーパネルで Cron を登録する（1回だけ）
 
-サーバーパネル → **「ドメイン設定」** → 「ドメイン設定追加」
+サーバーパネル → **「Cron設定」** →「Cron設定追加」
 
-- ドメイン名：`yuri-sawamura.com`
-- 「無料独自SSLを利用する」：**オン**
-- 「高速化・アクセス数拡張機能 Xアクセラレータを有効にする」：既定のままでよい
-- 「確認画面へ進む」→「追加する」
+| 項目 | 入れる値 |
+|---|---|
+| 分 | `*/5` |
+| 時間 | `*` |
+| 日 | `*` |
+| 月 | `*` |
+| 曜日 | `*` |
+| コマンド | `/bin/bash /home/vietrading/bin/lp-sync.sh >/dev/null 2>&1` |
 
-追加すると `/home/vietrading/yuri-sawamura.com/public_html` ができ、DNS も自動で設定されます。
-**SSL（https）が使えるまで最大1時間ほど**かかります。
+「確認画面へ進む」→「追加する」。すでにある会社HPのキャッシュ掃除の Cron はそのまま残してください。
 
-> 追加したら Claude に「ドメイン追加した」と伝えてください。フォルダの確認・お試し転送・本番転送まで進めます。
-
-## 2. GitHub に秘密鍵を登録する（徳岡さん・1回だけ）
-
-鍵の中身は人が貼り付けます（Claude は秘密鍵を入力しません）。
-
-1. この PC の `C:\Users\vtj-t\.ssh\xserver_deploy`（拡張子なし）をメモ帳で開き、**全部**コピー
-   （`-----BEGIN OPENSSH PRIVATE KEY-----` から `-----END OPENSSH PRIVATE KEY-----` まで）
-2. https://github.com/vtj-tokuoka-cmyk/lp-8tkvwrsm1z/settings/secrets/actions を開く
-3. 「New repository secret」→ Name：`XSERVER_SSH_KEY`、Secret：貼り付け →「Add secret」
-4. 以前の Secret（`XSERVER_HOST`・`XSERVER_USER`・`XSERVER_PATH`）があれば、もう使っていないので消してかまいません
-
-`xserver_deploy.pub`（.pub が付いている方）は公開鍵です。間違えないでください。
-
-## 3. お試し転送 → 本番転送
-
-1. GitHub → **Actions** → 「Deploy to Xserver (yuri-sawamura.com)」→ **Run workflow**
-2. `dry_run`（お試し）にチェックが入ったまま実行 → ログに送られるファイルの一覧が出る
-3. 問題なければ、`dry_run` のチェックを外して実行（本番転送）
-4. `https://yuri-sawamura.com/` と `https://yuri-sawamura.com/version.txt` を開いて確認
-
-以後は、main に変更が入るたびに自動で本番転送されます。
-
-## 4. GitHub の画面で文章を直す（日常の更新）
+## 2. GitHub の画面で文章を直す（日常の更新）
 
 1. https://github.com/vtj-tokuoka-cmyk/lp-8tkvwrsm1z を開き、`data.js` をクリック
 2. 右上の鉛筆マーク（Edit this file）で直す
 3. 「Commit changes…」→ 何を直したか一言書いて「Commit changes」
-4. 1〜2分で yuri-sawamura.com に反映（Actions タブで進み具合が見られます。緑のチェックで完了）
+4. **5分以内**に yuri-sawamura.com に反映。`/version.txt` のコミットIDが変われば反映済み
 
 写真は `img` フォルダを開き「Add file」→「Upload files」で追加できます。
 
-## 5. 一般公開にする（社長の赤入れ反映後）
+## 3. 前の版に戻す
+
+1. GitHub の Code タブ →「◯ commits」で、戻したい時点のコミットID（左の英数字7桁）を控える
+2. リポジトリ直下の `DEPLOY_REF` を開いて鉛筆マーク → 空行にそのコミットIDを1行書いて Commit
+3. 5分以内にその版に切り替わります（`/version.txt` に `pinned:` と出ます）
+4. 最新に戻すときは、`DEPLOY_REF` に書いた行を消して Commit
+
+`DEPLOY_REF` に版が書いてある間は、ほかのファイルを直しても公開ページは変わりません。
+
+## 4. 一般公開にする（社長の赤入れ反映後）
 
 検索に出るようにするには、次の2つを変えて main に入れます。
 
@@ -75,39 +67,24 @@ GitHub Actions がエックスサーバーへ SSH でつなぎ、`rsync` で差�
 - `robots.txt` を `User-agent: *` と `Allow: /` に変える
 
 あわせて、GitHub Pages（`vtj-tokuoka-cmyk.github.io/lp-8tkvwrsm1z`）を止めるか yuri-sawamura.com へ転送するかを決めます。
-同じ内容が2か所にあると、検索エンジンにどちらが本物か伝わりにくくなります。
 
-## 6. 前の版に戻す
+## サーバー側の仕組み（SSHで入ったとき）
 
-**方法A（いちばん確実）**：Actions → Run workflow で
-- `ref`：戻したい時点のコミットID（Code タブ →「◯ commits」で一覧。左の英数字7桁で可）
-- `dry_run`：外す
-- `delete`：**入れる**（その版に無いファイルをサーバーから消す）
+| 場所 | 中身 |
+|---|---|
+| `~/bin/lp-sync.sh` | 反映スクリプト。手動なら `bash ~/bin/lp-sync.sh`、同じ版でもやり直すなら `--force`、変わる内容だけ見るなら `--dry-run` |
+| `~/lp-sync/repo/` | GitHub から取ってきた作業用のコピー（消しても次回取り直します） |
+| `~/lp-sync/sync.log` | 反映した記録（反映したときだけ1行） |
+| `~/lp-sync/deployed_commit` | いま公開中のコミットID |
 
-→ サーバーがその時点の内容になります。ただし main は新しいままなので、
-次に main へ変更が入ると最新の内容で上書きされます。ずっと戻したままにするなら方法Bも行います。
-
-**方法B**：GitHub でその変更を取り消すコミットを作る（PCなら `git revert コミットID` → push）。
-履歴は消えずに「取り消した」記録が残ります。
-
-## 覚えておくこと
-
-- **転送用の鍵はサーバー側で制限しています。** `~/.ssh/authorized_keys` の `github-actions-deploy-lp` の行は
-  `command="/home/vietrading/bin/rrsync /home/vietrading/yuri-sawamura.com/public_html"` 付きで、
-  この鍵では yuri-sawamura.com のフォルダへのファイル転送しかできません（会社HP `vietnamtrading.co.jp` には書き込めません）。
-  無効にしたいときはこの1行を消すだけです。登録前の状態は `~/.ssh/authorized_keys.bak-20261124` に残しています。
-- サーバーパネルの「SSH設定」で公開鍵を登録・削除すると、`authorized_keys` が書き直されてこの1行が消えることがあります。
-  自動転送が「Permission denied」で失敗したら、この行が残っているか確認してください。
-- `~/bin/rrsync` はサーバーに入っている rsync 付属のスクリプト（`/usr/share/doc/rsync/support/rrsync`）のコピーです。
-- 転送しないファイルは `.deployignore` に書きます（README・手順書・社長確認事項・tools など）。
-- サーバーの鍵（なりすまし防止）は Workflow の `XS_HOSTKEY` に固定しています。サーバー移転などで変わったら更新します。
+- 反映しないファイルは `.deployignore` に書きます（README・手順書・社長確認事項・tools・DEPLOY_REF など）
+- リポジトリに無いファイルはサーバーから消えます。ただしサーバー固有の `.htaccess`（https への転送）と `.user.ini` は残します
+- スクリプトを直したら、`tools/server/lp-sync.sh` を直してから `ssh xserver 'cat > ~/bin/lp-sync.sh' < tools/server/lp-sync.sh` でサーバーに上げます
 
 ## うまくいかないとき
 
 | 症状 | 見るところ |
 |---|---|
-| 「XSERVER_SSH_KEY 未設定のため転送しません」 | 2. の Secret 登録 |
-| `Permission denied (publickey)` | authorized_keys に `github-actions-deploy-lp` の行があるか／Secret に秘密鍵（.pub でない方）を全部貼ったか |
-| `Restricted directory does not exist!` | 1. のドメイン追加がまだ |
-| `Host key verification failed` | サーバーの鍵が変わった → Workflow の `XS_HOSTKEY` を更新 |
-| ページが古いまま | `version.txt` のコミットIDを確認。ブラウザのキャッシュなら Ctrl+F5 |
+| 直したのに変わらない | `/version.txt` のコミットID。古ければ Cron 登録（1.）と `DEPLOY_REF` が空か。ブラウザのキャッシュなら Ctrl+F5 |
+| Cron が動いているか分からない | SSH で `tail ~/lp-sync/sync.log`（反映したときだけ記録されます） |
+| すぐ反映したい | SSH で `bash ~/bin/lp-sync.sh` |
