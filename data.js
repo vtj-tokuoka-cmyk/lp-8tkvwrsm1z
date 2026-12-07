@@ -26,7 +26,7 @@ const CONTACT_MAIL = "info@vietnamtrading.co.jp";
 /* ▼ Googleアナリティクス（GA4）の測定ID（"G-" で始まる英数字）
    入れると全ページで計測が始まります。空なら計測しません。
    本番（yuri-sawamura.com）で開いたときだけ計測し、確認用の GitHub Pages や手元のPCでは計測しません。 */
-const GA_ID = "";
+const GA_ID = "G-7R1F78D2Y3";   // GAアカウント vietnamtrading ／ プロパティ yuri-sawamura.com（澤村友里LP）
 const GA_HOSTS = ["yuri-sawamura.com", "www.yuri-sawamura.com"];
 
 /* ▼ 電話番号 */
