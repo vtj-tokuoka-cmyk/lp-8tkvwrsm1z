@@ -181,6 +181,12 @@ git add -A && git commit -m "更新内容" && git push
 
 ---
 
+## アクセス解析（Googleアナリティクス）
+
+- `data.js` の `GA_ID`（G-7R1F78D2Y3）で計測。GAアカウント「vietnamtrading」のプロパティ「yuri-sawamura.com（澤村友里LP）」
+- 本番（yuri-sawamura.com）で開いたときだけ計測し、確認用の GitHub Pages や手元では計測しません
+- ページ表示のほか、`generate_lead`（問い合わせ送信・メールソフト起動、種類つき）・`click_tel`（電話ボタン）・`change_language`（言語切替）を記録。お名前・メールなど入力内容は送りません
+
 ## 検索避けについて
 
 - 全ページに `noindex, nofollow` を入れ、`robots.txt` で全クローラーを拒否しています

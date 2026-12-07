@@ -79,6 +79,10 @@ if [ -n "$DRY" ]; then
   exit 0
 fi
 
+# サーバーのキャッシュ（js・css は7日間）で古い data.js などが返らないよう、
+# HTML が読み込む ?v=… を反映した版のコミットIDに付け替える（反映のたびにURLが変わる）
+sed -i -E "s/\?v=[0-9A-Za-z]+/?v=${NOW:0:7}/g" "$DEST"/*.html
+
 cp "$BASE/version.txt" "$DEST/version.txt"
 chmod 644 "$DEST/version.txt"
 echo "$NOW" > "$STATE"

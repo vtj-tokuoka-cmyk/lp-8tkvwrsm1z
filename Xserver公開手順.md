@@ -91,6 +91,7 @@ GitHub → リポジトリの **Settings → Webhooks → Add webhook**
 | `~/lp-sync/deployed_commit` | いま公開中のコミットID |
 
 - 反映しないファイルは `.deployignore` に書きます（README・手順書・社長確認事項・tools・DEPLOY_REF など）
+- エックスサーバーは js・css・画像を7日間キャッシュします。古い data.js が返らないよう、反映のたびに HTML の `?v=…` を反映した版のコミットIDに付け替えています（手元の `?v=` の数字を揃える作業は不要になりました）
 - リポジトリに無いファイルはサーバーから消えます。ただしサーバー固有の `.htaccess`（https への転送）・`.user.ini`・受付の `_deploy/` は残します
 - スクリプトを直したら、`tools/server/lp-sync.sh` を直してから `ssh xserver 'cat > ~/bin/lp-sync.sh' < tools/server/lp-sync.sh` でサーバーに上げます。受付を直したときは `ssh xserver 'cat > ~/yuri-sawamura.com/public_html/_deploy/hook.php' < tools/server/hook.php`
 
