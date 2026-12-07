@@ -23,6 +23,12 @@ const FORM_ENDPOINT = "";
 /* ▼ 問い合わせが届くメールアドレス（FORM_ENDPOINT が空のときの宛先） */
 const CONTACT_MAIL = "info@vietnamtrading.co.jp";
 
+/* ▼ Googleアナリティクス（GA4）の測定ID（"G-" で始まる英数字）
+   入れると全ページで計測が始まります。空なら計測しません。
+   本番（yuri-sawamura.com）で開いたときだけ計測し、確認用の GitHub Pages や手元のPCでは計測しません。 */
+const GA_ID = "";
+const GA_HOSTS = ["yuri-sawamura.com", "www.yuri-sawamura.com"];
+
 /* ▼ 電話番号 */
 const CONTACT_TEL = "+81962348770";
 const CONTACT_TEL_LABEL = "(+81) 096-234-8770";

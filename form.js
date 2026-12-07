@@ -112,6 +112,7 @@ function onSubmit(e) {
 
   /* 送信先が未設定 → メールソフトを開く */
   if (!FORM_ENDPOINT) {
+    track("generate_lead", { inquiry_type: data.type, method: "mailto" });
     const body = [
       `【ご依頼の種類】${data.type}`,
       `【お名前】${data.name}`,
@@ -141,6 +142,7 @@ function onSubmit(e) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(data)
   }).then(() => {
+    track("generate_lead", { inquiry_type: data.type, method: "form" });
     msg.className = "fmsg ok";
     msg.innerHTML = T("fDone");
     form.reset();

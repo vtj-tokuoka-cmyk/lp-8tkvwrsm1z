@@ -253,6 +253,7 @@ function tr(x) {
 function T(key) { return L(UI[key]); }
 
 function setLang(lang) {
+  if (lang !== LANG) track("change_language", { language: lang });
   LANG = lang;
   try { localStorage.setItem("yslp_lang", lang); } catch (e) { }
   document.documentElement.lang = HTML_LANG[lang] || lang;
@@ -453,4 +454,30 @@ function render() {
   if (typeof renderPage === "function") renderPage();
   bindReveal();
 }
-document.addEventListener("DOMContentLoaded", () => { render(); bindScroll(); });
+/* ---------- Googleアナリティクス ----------
+   data.js の GA_ID が入っていて、本番のドメインで開いたときだけ読み込む。
+   ページの表示に加え、問い合わせ（送信・メールソフト起動）・電話ボタン・言語切替を記録する。
+   お名前やメールアドレスなど、入力された内容は送らない */
+function initAnalytics() {
+  if (typeof GA_ID !== "string" || !/^G-[A-Z0-9]+$/.test(GA_ID)) return;
+  if (typeof GA_HOSTS !== "undefined" && !GA_HOSTS.includes(location.hostname)) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", GA_ID, { site_language: LANG });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+  document.head.appendChild(s);
+  /* 電話ボタン（どのページ・どの場所でも） */
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('a[href^="tel:"]');
+    if (a) track("click_tel", { link_text: a.textContent.trim().slice(0, 40) });
+  });
+}
+/* 計測が無効なときは何もしない */
+function track(name, params) {
+  if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+}
+
+document.addEventListener("DOMContentLoaded", () => { initAnalytics(); render(); bindScroll(); });
